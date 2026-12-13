@@ -31,7 +31,7 @@ export async function RecentFilms() {
 function FilmCard({ film, now }: { film: Film; now: Date }) {
   return (
     <Link
-      href={`/films/${film.id}`}
+      href={`/studio/video/${film.id}`}
       className="group block overflow-hidden rounded-xl border border-line bg-panel transition-colors hover:border-zinc-500"
     >
       <div className="relative aspect-video">

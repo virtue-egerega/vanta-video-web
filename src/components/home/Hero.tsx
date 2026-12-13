@@ -23,7 +23,7 @@ export function Hero() {
         </p>
 
         <form
-          action="/create"
+          action="/studio/video/new"
           className="mt-8 flex max-w-lg flex-col gap-2 rounded-2xl border border-line bg-panel p-2 sm:flex-row sm:items-center"
         >
           <label htmlFor="story-prompt" className="sr-only">

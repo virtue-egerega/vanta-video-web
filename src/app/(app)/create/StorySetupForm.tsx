@@ -3,6 +3,14 @@
 import { useActionState, useState, useTransition, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 import { FilmThumbnail } from "@/components/app/FilmThumbnail";
+import { SparkleIcon } from "@/components/app/icons";
+import {
+  ChipChoices,
+  SegmentedChoices,
+  StyleChoices,
+  asOptions,
+  fieldLabelClass as labelClass,
+} from "@/components/ui/choices";
 import {
   estimateCredits,
   formats,
@@ -12,14 +20,12 @@ import {
   STORY_MAX_LENGTH,
   styleOption,
   TITLE_MAX_LENGTH,
-  visualStyles,
   type StorySetup,
 } from "@/lib/story/options";
 import { createStoryAction, expandStoryAction } from "./actions";
 
 const fieldClass =
   "w-full rounded-lg border border-line bg-panel px-3 text-sm text-white placeholder:text-zinc-500 transition-colors focus:border-lime focus:outline-none";
-const labelClass = "mb-2 block text-xs font-medium text-zinc-200";
 
 export function StorySetupForm({ initial }: { initial: StorySetup }) {
   const [setup, setSetup] = useState(initial);
@@ -99,75 +105,31 @@ export function StorySetupForm({ initial }: { initial: StorySetup }) {
           </div>
         </div>
 
-        <ChoiceGroup legend="Genre & mood">
-          <div className="flex flex-wrap gap-2">
-            {genres.map((genre) => (
-              <Choice
-                key={genre}
-                name="genre"
-                value={genre}
-                checked={setup.genre === genre}
-                onChange={() => update("genre", genre)}
-                className="inline-block rounded-full border border-line bg-panel px-4 py-2 text-xs font-medium text-zinc-200 peer-checked:border-lime peer-checked:bg-lime peer-checked:text-ink"
-              >
-                {genre}
-              </Choice>
-            ))}
-          </div>
-        </ChoiceGroup>
+        <ChipChoices
+          legend="Genre & mood"
+          name="genre"
+          options={asOptions(genres)}
+          value={setup.genre}
+          onChange={(genre) => update("genre", genre)}
+        />
 
-        <ChoiceGroup legend="Visual style">
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
-            {visualStyles.map((style) => (
-              <Choice
-                key={style.id}
-                name="style"
-                value={style.id}
-                checked={setup.style === style.id}
-                onChange={() => update("style", style.id)}
-                className="block overflow-hidden rounded-xl border-2 border-transparent bg-panel peer-checked:border-lime"
-              >
-                <FilmThumbnail palette={style.palette} className="aspect-[16/10] w-full" />
-                <span className="block px-2.5 py-2 text-xs font-semibold">{style.name}</span>
-              </Choice>
-            ))}
-          </div>
-        </ChoiceGroup>
+        <StyleChoices value={setup.style} onChange={(style) => update("style", style)} />
 
         <div className="flex flex-wrap gap-8">
-          <ChoiceGroup legend="Format">
-            <Segmented>
-              {formats.map((format) => (
-                <Choice
-                  key={format}
-                  name="format"
-                  value={format}
-                  checked={setup.format === format}
-                  onChange={() => update("format", format)}
-                  className={segmentClass}
-                >
-                  {format}
-                </Choice>
-              ))}
-            </Segmented>
-          </ChoiceGroup>
-
-          <ChoiceGroup legend="Length">
-            <Segmented>
-              {lengths.map((length) => (
-                <Choice
-                  key={length.seconds}
-                  name="lengthSeconds"
-                  value={String(length.seconds)}
-                  checked={setup.lengthSeconds === length.seconds}
-                  onChange={() => update("lengthSeconds", length.seconds)}
-                  className={segmentClass}
-                >
-                  {length.label}
-                </Choice>
-              ))}
-            </Segmented>
-          </ChoiceGroup>
+          <SegmentedChoices
+            legend="Format"
+            name="format"
+            options={asOptions(formats)}
+            value={setup.format}
+            onChange={(format) => update("format", format)}
+          />
+          <SegmentedChoices
+            legend="Length"
+            name="lengthSeconds"
+            options={lengths.map((l) => ({ value: l.seconds, label: l.label }))}
+            value={setup.lengthSeconds}
+            onChange={(seconds) => update("lengthSeconds", seconds)}
+          />
         </div>
       </div>
 
@@ -220,7 +182,7 @@ function Preview({ setup, error }: { setup: StorySetup; error?: string }) {
           </p>
         )}
         <ContinueButton />
-        <p className="mt-3 text-center text-xs text-zinc-500">Nothing renders until step 5.</p>
+        <p className="mt-3 text-center text-xs text-zinc-500">Nothing renders until you lock the script.</p>
       </div>
     </aside>
   );
@@ -234,66 +196,8 @@ function ContinueButton() {
       disabled={pending}
       className="mt-5 h-11 w-full rounded-lg bg-lime text-sm font-semibold text-ink transition-colors hover:bg-lime-hover disabled:cursor-wait disabled:opacity-70"
     >
-      {pending ? "Saving…" : <>Continue to characters <span aria-hidden="true">→</span></>}
+      {pending ? "Saving…" : <>Continue to script <span aria-hidden="true">→</span></>}
     </button>
   );
 }
 
-function ChoiceGroup({ legend, children }: { legend: string; children: ReactNode }) {
-  return (
-    <fieldset>
-      <legend className={labelClass}>{legend}</legend>
-      {children}
-    </fieldset>
-  );
-}
-
-const segmentClass =
-  "block rounded-md px-3 py-1.5 text-xs font-medium text-zinc-400 peer-checked:bg-line peer-checked:text-white";
-
-function Segmented({ children }: { children: ReactNode }) {
-  return <div className="inline-flex gap-1 rounded-lg border border-line bg-panel p-1">{children}</div>;
-}
-
-/** A real radio input (keyboard and screen-reader friendly) styled through `peer-checked`. */
-function Choice({
-  name,
-  value,
-  checked,
-  onChange,
-  className,
-  children,
-}: {
-  name: string;
-  value: string;
-  checked: boolean;
-  onChange: () => void;
-  className: string;
-  children: ReactNode;
-}) {
-  return (
-    <label className="relative cursor-pointer">
-      <input
-        type="radio"
-        name={name}
-        value={value}
-        checked={checked}
-        onChange={onChange}
-        className="peer sr-only"
-      />
-      <span
-        className={`${className} transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-lime`}
-      >
-        {children}
-      </span>
-    </label>
-  );
-}
-
-function SparkleIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="size-3.5" fill="currentColor">
-      <path d="M12 2l2.2 6.3L20.5 10l-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-1.7L12 2Z" />
-    </svg>
-  );
-}

@@ -1,7 +1,8 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { createStoryDraft, expandStory } from "@/lib/app/data";
+import { expandStory } from "@/lib/app/data";
+import { createProject } from "@/lib/studio/data";
 import { parseStorySetup, type StorySetup } from "@/lib/story/options";
 
 export type CreateStoryState = {
@@ -22,7 +23,7 @@ export async function createStoryAction(
 
   let id: string;
   try {
-    ({ id } = await createStoryDraft({
+    ({ id } = await createProject({
       ...setup,
       story,
       title: setup.title.trim() || "Untitled story",
@@ -30,7 +31,7 @@ export async function createStoryAction(
   } catch {
     return { error: "We couldn't save your story. Please try again." };
   }
-  redirect(`/create/${id}/characters`);
+  redirect(`/studio/video/${id}/script`);
 }
 
 export async function expandStoryAction(

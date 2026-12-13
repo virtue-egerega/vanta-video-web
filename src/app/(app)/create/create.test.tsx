@@ -9,11 +9,13 @@ const redirect = vi.hoisted(() =>
 );
 vi.mock("next/navigation", () => ({ redirect }));
 vi.mock("@/lib/app/data", () => ({
-  createStoryDraft: vi.fn(async () => ({ id: "draft_1" })),
   expandStory: vi.fn(async () => null),
 }));
+vi.mock("@/lib/studio/data", () => ({
+  createProject: vi.fn(async () => ({ id: "film_1" })),
+}));
 
-import { createStoryDraft } from "@/lib/app/data";
+import { createProject } from "@/lib/studio/data";
 import { defaultStorySetup } from "@/lib/story/options";
 import { createStoryAction, expandStoryAction } from "./actions";
 import { StorySetupForm } from "./StorySetupForm";
@@ -30,14 +32,14 @@ describe("createStoryAction", () => {
   it("requires a story", async () => {
     const state = await createStoryAction({}, form({ title: "x", story: "   " }));
     expect(state.fieldErrors?.story).toMatch(/Write or paste your story/);
-    expect(createStoryDraft).not.toHaveBeenCalled();
+    expect(createProject).not.toHaveBeenCalled();
   });
 
-  it("saves the draft with a default title and moves on to characters", async () => {
+  it("creates the project with a default title and opens the script", async () => {
     await expect(
       createStoryAction({}, form({ title: " ", story: " A keeper finds a letter. ", genre: "Drama" })),
-    ).rejects.toThrow("REDIRECT:/create/draft_1/characters");
-    expect(createStoryDraft).toHaveBeenCalledWith(
+    ).rejects.toThrow("REDIRECT:/studio/video/film_1/script");
+    expect(createProject).toHaveBeenCalledWith(
       expect.objectContaining({ title: "Untitled story", story: "A keeper finds a letter.", genre: "Drama" }),
     );
   });

@@ -15,7 +15,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
           vanta
         </Link>
         <Link
-          href="/create"
+          href="/studio/video/new"
           className="mt-6 flex h-11 items-center justify-center gap-2 rounded-lg bg-lime text-sm font-semibold text-ink transition-colors hover:bg-lime-hover"
         >
           <PlusIcon />
@@ -37,7 +37,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
               vanta
             </Link>
             <Link
-              href="/create"
+              href="/studio/video/new"
               className="flex h-9 items-center gap-1.5 rounded-lg bg-lime px-3 text-sm font-semibold text-ink"
             >
               <PlusIcon />

@@ -49,7 +49,7 @@ export default function DashboardPage() {
           {templates.map((template) => (
             <li key={template.slug}>
               <Link
-                href={`/create?template=${template.slug}`}
+                href={`/studio/video/new?template=${template.slug}`}
                 className="block min-w-44 rounded-xl border border-line bg-panel px-4 py-3 transition-colors hover:border-lime"
               >
                 <span className="block text-sm font-semibold">{template.name}</span>

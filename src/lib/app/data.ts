@@ -3,7 +3,7 @@ import type { StorySetup } from "@/lib/story/options";
 
 /**
  * Data boundary for the signed-in app. Pages read and write the current user,
- * films and story drafts only through these functions; swap the bodies for real API or
+ * and films only through these functions; swap the bodies for real API or
  * database calls when the backend exists.
  *
  * DEVELOPMENT STUB: returns sample data in development and throws in
@@ -91,13 +91,6 @@ export async function getRecentFilms(limit = 4): Promise<Film[]> {
     },
   ];
   return films.slice(0, limit);
-}
-
-/** Saves step 1 of a new story and returns the draft's id. */
-export async function createStoryDraft(setup: StorySetup): Promise<{ id: string }> {
-  await devOnly("createStoryDraft");
-  console.info("[data stub] createStoryDraft", { ...setup, story: `${setup.story.length} chars` });
-  return { id: `draft_${Math.random().toString(36).slice(2, 10)}` };
 }
 
 /**

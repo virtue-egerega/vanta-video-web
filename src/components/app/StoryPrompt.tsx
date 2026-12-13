@@ -15,7 +15,7 @@ export function StoryPrompt() {
   return (
     <div>
       <form
-        action="/create"
+        action="/studio/video/new"
         className="flex max-w-xl flex-col gap-2 rounded-xl border border-line bg-ink/60 p-1.5 sm:flex-row sm:items-center"
       >
         <label htmlFor="story-idea" className="sr-only">
